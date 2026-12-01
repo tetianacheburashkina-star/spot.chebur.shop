@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Точка укола — Ротация зон</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #131824;
+    --border: #232c42;
+    --cyan: #00f3ff;
+    --magenta: #ff007f;
+    --green: #00e676;
+    --yellow: #ffea00;
+    --red: #ff3d00;
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 14px 20px;
+  }
+
+  body.pseudo-fullscreen {
+    padding: 10px;
+    max-width: 100%;
+  }
+
+  body.pseudo-fullscreen .app-container {
+    max-width: 720px;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Баннер в шапке */
+  .top-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    background: linear-gradient(90deg, rgba(0, 243, 255, 0.14), rgba(255, 0, 127, 0.14));
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    border-radius: 12px;
+    padding: 8px 13px;
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 0 16px rgba(0, 243, 255, 0.12);
+    transition: transform 0.15s, border-color 0.2s;
+  }
+
+  .top-banner:hover {
+    border-color: var(--magenta);
+  }
+
+  .top-banner:active {
+    transform: scale(0.99);
+  }
+
+  .banner-badge {
+    background: var(--magenta);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+  }
+
+  .banner-text {
+    flex: 1;
+    font-weight: 600;
+    color: var(--cyan);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .banner-arrow {
+    color: #fff;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.08);
+  }
+
+  .logo-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .target-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+    flex-shrink: 0;
+  }
+
+  .target-icon::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--magenta);
+    box-shadow: 0 0 8px var(--magenta);
+  }
+
+  h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #fff;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--cyan);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .lang-switch {
+    display: flex;
+    background: #0e131d;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: rgba(0, 243, 255, 0.18);
+    color: var(--cyan);
+  }
+
+  .icon-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 9px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+
+  .icon-btn:hover,
+  .icon-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0, 243, 255, 0.1);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .tab-btn.active {
+    background: rgba(0, 243, 255, 0.14);
+    color: var(--cyan);
+    box-shadow: inset 0 0 0 1px rgba(0, 243, 255, 0.4);
+  }
+
+  .map-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .zone-title {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .body-canvas {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 290px;
+    background: radial-gradient(circle at center, #182032 0%, #0e131d 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .body-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  .side-label {
+    position: absolute;
+    top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .side-label.left { left: 12px; }
+  .side-label.right { right: 12px; }
+
+  .point-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--green);
+    background: rgba(0, 230, 118, 0.16);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+  }
+
+  .point-btn:active {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+
+  .point-btn.warn {
+    border-color: var(--yellow);
+    background: rgba(255, 234, 0, 0.16);
+    box-shadow: 0 0 10px rgba(255, 234, 0, 0.25);
+  }
+
+  .point-btn.rest {
+    border-color: var(--red);
+    background: rgba(255, 61, 0, 0.2);
+    box-shadow: 0 0 10px rgba(255, 61, 0, 0.3);
+  }
+
+  .point-btn.sensor {
+    border-color: var(--magenta);
+    background: rgba(255, 0, 127, 0.28);
+    box-shadow: 0 0 14px var(--magenta);
+    width: 44px;
+    height: 44px;
+  }
+
+  .point-btn.recommended {
+    animation: pulseTarget 1.4s infinite;
+  }
+
+  @keyframes pulseTarget {
+    0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.8); border-color: var(--cyan); }
+    70% { box-shadow: 0 0 0 12px rgba(0, 243, 255, 0); border-color: var(--cyan); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); border-color: var(--green); }
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 114, 255, 0.35);
+  }
+
+  .btn-secondary {
+    background: var(--card);
+    border: 1px solid var(--magenta);
+    color: #fff;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .history-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .history-item {
+    background: #0e131d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .history-item-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .badge.insulin { background: rgba(0, 243, 255, 0.15); color: var(--cyan); }
+  .badge.sensor { background: rgba(255, 0, 127, 0.2); color: var(--magenta); }
+
+  .del-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 61, 0, 0.35);
+    background: rgba(255, 61, 0, 0.12);
+    color: #ff6e40;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .del-btn:hover {
+    background: rgba(255, 61, 0, 0.28);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  footer {
+    text-align: center;
+    padding: 8px 10px 2px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid rgba(35, 44, 66, 0.7);
+  }
+
+  footer strong {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  /* Модальное окно */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 380px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.2);
+  }
+
+  .modal h2 {
+    font-size: 17px;
+    color: var(--cyan);
+  }
+
+  .modal-info {
+    font-size: 12px;
+    color: var(--muted);
+    background: #0e131d;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .type-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .type-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0e131d;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .type-btn.selected {
+    border-color: var(--cyan);
+    background: rgba(0, 243, 255, 0.15);
+    color: var(--cyan);
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0e131d;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container" id="appRoot">
+  <!-- Баннер в шапке -->
+  <a class="top-banner" href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">
+    <span class="banner-badge" id="bannerBadge">Portal</span>
+    <span class="banner-text" id="bannerText">Каталог приложений — tech.chebur.shop</span>
+    <span class="banner-arrow">→</span>
+  </a>
+
+  <header>
+    <div class="logo-block">
+      <div class="target-icon"></div>
+      <div>
+        <h1 id="appTitle">Точка укола</h1>
+        <div class="subtitle" id="appSubtitle">Ротация зон для уколов и сенсоров</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="lang-switch" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="ru" onclick="setLang('ru')">RU</button>
+        <button class="lang-btn" data-lang="de" onclick="setLang('de')">DE</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="icon-btn" onclick="toggleFullscreen()" id="fsBtn" title="Fullscreen">⛶</button>
+      <button class="icon-btn" onclick="openSettings()" id="settingsBtn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-zone="abdomen" onclick="switchZone('abdomen', this)" id="tabAbdomen">Живот</button>
+    <button class="tab-btn" data-zone="arms" onclick="switchZone('arms', this)" id="tabArms">Плечи</button>
+    <button class="tab-btn" data-zone="thighs" onclick="switchZone('thighs', this)" id="tabThighs">Бёдра</button>
+  </div>
+
+  <div class="map-card">
+    <div class="zone-title" id="zoneHint"></div>
+
+    <div class="body-canvas" id="bodyCanvas"></div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:var(--green)"></span><span id="legReady">Готова</span></div>
+      <div class="legend-item"><span class="dot" style="background:var(--yellow)"></span><span id="legWarn">Скоро</span></div>
+      <div class="legend-item"><span class="dot" style="background:var(--red)"></span><span id="legRest">Отдых</span></div>
+      <div class="legend-item"><span class="dot" style="background:var(--magenta)"></span><span id="legSensor">CGM</span></div>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <button class="btn-primary" onclick="suggestTarget()" id="btnSuggest">🎯 Подсказать цель</button>
+    <button class="btn-secondary" onclick="exportToDrive()" id="btnExport">☁ Отчёт на Диск</button>
+  </div>
+
+  <div class="history-card">
+    <div class="history-header">
+      <span id="historyTitle">Журнал ротации</span>
+      <span style="font-size:11px; color:var(--muted)" id="totalCount">0</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <footer>
+    <span id="footerAuthor">Авторский проект</span> <strong>Tech chebur shop Solutions</strong>
+  </footer>
+</div>
+
+<!-- Модалка записи укола / сенсора -->
+<div class="modal-backdrop" id="actionModal">
+  <div class="modal">
+    <h2 id="modalPointTitle"></h2>
+    <div class="modal-info" id="modalPointStatus"></div>
+
+    <div class="type-selector">
+      <button class="type-btn selected" id="btnTypeInsulin" onclick="selectType('insulin')"></button>
+      <button class="type-btn" id="btnTypeSensor" onclick="selectType('sensor')"></button>
+    </div>
+
+    <input type="text" id="noteInput">
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('actionModal')" id="btnCancelAction"></button>
+      <button class="btn-primary" onclick="saveEntry()" id="btnSaveAction"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка настроек -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2 id="settingsTitle"></h2>
+    <label style="font-size:12px; color:var(--muted)" id="labelInsulinDays"></label>
+    <input type="number" id="insulinDaysInput" min="1" max="60" value="7">
+
+    <label style="font-size:12px; color:var(--muted)" id="labelSensorDays"></label>
+    <input type="number" id="sensorDaysInput" min="1" max="90" value="14">
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('settingsModal')" id="btnCloseSettings"></button>
+      <button class="btn-primary" onclick="saveSettings()" id="btnSaveSettings"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const I18N = {
+    ru: {
+      pageTitle: "Точка укола — Ротация зон",
+      bannerBadge: "Портал",
+      bannerText: "Каталог приложений — tech.chebur.shop",
+      appTitle: "Точка укола",
+      appSubtitle: "Ротация зон для уколов и сенсоров",
+      sideRight: "Правая",
+      sideLeft: "Левая",
+      tabAbdomen: "Живот",
+      tabArms: "Плечи",
+      tabThighs: "Бёдра",
+      hintAbdomen: "Отступайте 2–3 см от пупка. Выберите свежую зелёную точку для укола:",
+      hintArms: "Внешняя задняя поверхность плеча (удобно для уколов и датчика):",
+      hintThighs: "Верхне-наружная поверхность бедра (отступ от колена и паха):",
+      legReady: "Готова",
+      legWarn: "Скоро",
+      legRest: "Отдых",
+      legSensor: "Датчик CGM",
+      btnSuggest: "🎯 Подсказать цель",
+      btnExport: "☁ Отчёт на Диск",
+      historyTitle: "Журнал ротации",
+      entriesSuffix: "зап.",
+      emptyHistory: "Пока нет отметок. Нажмите на любую точку на схеме.",
+      deleteEntryTitle: "Удалить запись",
+      fullscreenEnter: "На весь экран",
+      fullscreenExit: "Выйти из полного экрана",
+      footerAuthor: "Авторский проект",
+      typeInsulin: "💉 Укол инсулина",
+      typeSensor: "📡 Датчик CGM",
+      notePlaceholder: "Заметка (напр.: база 25 ед., без уплотнений)",
+      btnCancel: "Отмена",
+      btnSave: "Зафиксировать",
+      settingsTitle: "Настройка отдыха зон",
+      labelInsulinDays: "Отдых точки после укола (дней):",
+      labelSensorDays: "Отдых зоны после датчика CGM (дней):",
+      btnClose: "Закрыть",
+      btnSaveSettings: "Сохранить",
+      statusSensor: (d) => `Активный датчик CGM (стоит ${d} дн.)`,
+      statusNew: "Свежая цель (ещё не использовалась)",
+      statusReady: (p, r) => `Готова (прошло ${p} дн. из ${r})`,
+      statusWarn: (p, r) => `Восстанавливается (${p} из ${r} дн.)`,
+      statusRest: (p, r) => `Зона отдыхает (прошло ${p} из ${r} дн.)`,
+      pointPrefix: "Зона",
+      dayShort: "д",
+      emptyExportAlert: "Журнал пока пуст — сделайте хотя бы одну отметку.",
+      reportTitle: "ОТЧЁТ РОТАЦИИ ЗОН (Приложение «Точка укола»)",
+      reportDate: "Дата выгрузки",
+      reportSettings: (ins, sen) => `Настройки отдыха: укол — ${ins} дн., датчик CGM — ${sen} дн.`,
+      reportHeader: "Дата и время;Зона;Тип;Заметка",
+      reportTypeSensor: "Датчик CGM",
+      reportTypeInsulin: "Укол инсулина",
+      shareTitle: "Отчёт ротации зон",
+      shareText: "Журнал уколов и установки датчиков CGM",
+      locale: "ru-RU"
+    },
+    de: {
+      pageTitle: "Injektionspunkt — Zonenrotation",
+      bannerBadge: "Portal",
+      bannerText: "App-Katalog — tech.chebur.shop",
+      appTitle: "Injektionspunkt",
+      appSubtitle: "Zonenrotation für Injektionen & Sensoren",
+      sideRight: "Rechts",
+      sideLeft: "Links",
+      tabAbdomen: "Bauch",
+      tabArms: "Oberarme",
+      tabThighs: "Oberschenkel",
+      hintAbdomen: "2–3 cm Abstand zum Bauchnabel halten. Frischen grünen Punkt wählen:",
+      hintArms: "Äußere Rückseite des Oberarms (für Injektionen und CGM-Sensor):",
+      hintThighs: "Außen- und Vorderseite des Oberschenkels (Abstand zu Knie & Leiste):",
+      legReady: "Bereit",
+      legWarn: "Bald",
+      legRest: "Pause",
+      legSensor: "CGM-Sensor",
+      btnSuggest: "🎯 Ziel vorschlagen",
+      btnExport: "☁ Bericht auf Drive",
+      historyTitle: "Rotationsprotokoll",
+      entriesSuffix: "Eintr.",
+      emptyHistory: "Noch keine Einträge. Tippen Sie auf einen Punkt im Schema.",
+      deleteEntryTitle: "Eintrag löschen",
+      fullscreenEnter: "Vollbild",
+      fullscreenExit: "Vollbild beenden",
+      footerAuthor: "Entwickelt von",
+      typeInsulin: "💉 Injektion",
+      typeSensor: "📡 CGM-Sensor",
+      notePlaceholder: "Notiz (z. B. Basal 25 IE, keine Verhärtung)",
+      btnCancel: "Abbrechen",
+      btnSave: "Speichern",
+      settingsTitle: "Ruhezeiten der Zonen",
+      labelInsulinDays: "Ruhezeit nach einer Injektion (Tage):",
+      labelSensorDays: "Ruhezeit nach dem CGM-Sensor (Tage):",
+      btnClose: "Schließen",
+      btnSaveSettings: "Speichern",
+      statusSensor: (d) => `Aktiver CGM-Sensor (${d} T. aktiv)`,
+      statusNew: "Frisches Ziel (noch nicht genutzt)",
+      statusReady: (p, r) => `Bereit (${p} von ${r} Tagen vergangen)`,
+      statusWarn: (p, r) => `Erholt sich (${p} von ${r} Tagen)`,
+      statusRest: (p, r) => `In Pause (${p} von ${r} Tagen)`,
+      pointPrefix: "Zone",
+      dayShort: "T",
+      emptyExportAlert: "Das Protokoll ist leer — bitte zuerst einen Eintrag erfassen.",
+      reportTitle: "ZONENROTATIONSBERICHT (App «Injektionspunkt»)",
+      reportDate: "Exportdatum",
+      reportSettings: (ins, sen) => `Ruhezeiten: Injektion — ${ins} T., CGM-Sensor — ${sen} T.`,
+      reportHeader: "Datum und Uhrzeit;Zone;Typ;Notiz",
+      reportTypeSensor: "CGM-Sensor",
+      reportTypeInsulin: "Injektion",
+      shareTitle: "Zonenrotationsbericht",
+      shareText: "Protokoll für Injektionen und CGM-Sensoren",
+      locale: "de-DE"
+    },
+    en: {
+      pageTitle: "Injection Spot — Site Rotation",
+      bannerBadge: "Portal",
+      bannerText: "App Catalog — tech.chebur.shop",
+      appTitle: "Injection Spot",
+      appSubtitle: "Site rotation for injections & sensors",
+      sideRight: "Right",
+      sideLeft: "Left",
+      tabAbdomen: "Abdomen",
+      tabArms: "Arms",
+      tabThighs: "Thighs",
+      hintAbdomen: "Keep 2–3 cm away from the navel. Pick a fresh green target spot:",
+      hintArms: "Outer back of upper arm (suitable for injections and CGM sensor):",
+      hintThighs: "Outer upper thigh (keep clear of knee and groin):",
+      legReady: "Ready",
+      legWarn: "Soon",
+      legRest: "Resting",
+      legSensor: "CGM Sensor",
+      btnSuggest: "🎯 Suggest Spot",
+      btnExport: "☁ Report to Drive",
+      historyTitle: "Rotation Log",
+      entriesSuffix: "rec.",
+      emptyHistory: "No entries yet. Tap any point on the diagram.",
+      deleteEntryTitle: "Delete entry",
+      fullscreenEnter: "Fullscreen",
+      fullscreenExit: "Exit fullscreen",
+      footerAuthor: "Crafted by",
+      typeInsulin: "💉 Injection",
+      typeSensor: "📡 CGM Sensor",
+      notePlaceholder: "Note (e.g., basal 25 u, skin clear)",
+      btnCancel: "Cancel",
+      btnSave: "Log Spot",
+      settingsTitle: "Site Rest Intervals",
+      labelInsulinDays: "Rest after an injection (days):",
+      labelSensorDays: "Rest after a CGM sensor (days):",
+      btnClose: "Close",
+      btnSaveSettings: "Save",
+      statusSensor: (d) => `Active CGM sensor (${d} d worn)`,
+      statusNew: "Fresh target (unused)",
+      statusReady: (p, r) => `Ready (${p} of ${r} days passed)`,
+      statusWarn: (p, r) => `Recovering (${p} of ${r} days)`,
+      statusRest: (p, r) => `Resting (${p} of ${r} days)`,
+      pointPrefix: "Spot",
+      dayShort: "d",
+      emptyExportAlert: "The log is empty — add at least one entry first.",
+      reportTitle: "SITE ROTATION REPORT («Injection Spot» App)",
+      reportDate: "Export date",
+      reportSettings: (ins, sen) => `Rest intervals: Injection — ${ins} d, CGM sensor — ${sen} d`,
+      reportHeader: "Date and time;Spot;Type;Note",
+      reportTypeSensor: "CGM Sensor",
+      reportTypeInsulin: "Injection",
+      shareTitle: "Site Rotation Report",
+      shareText: "Injection and CGM sensor log",
+      locale: "en-US"
+    }
+  };
+
+  const ZONES = {
+    abdomen: {
+      hintKey: "hintAbdomen",
+      svg: `<svg class="body-svg" viewBox="0 0 300 260">
+              <path d="M55,15 Q70,130 50,245 M245,15 Q230,130 250,245" stroke="#00f3ff" stroke-width="2" fill="none"/>
+              <circle cx="150" cy="135" r="9" stroke="#ff007f" stroke-width="2" fill="none"/>
+              <line x1="150" y1="20" x2="150" y2="240" stroke="#232c42" stroke-dasharray="4 4"/>
+            </svg>`,
+      points: [
+        { id: "Ж-П1", label: "П1", x: 25, y: 28 },
+        { id: "Ж-П2", label: "П2", x: 37, y: 28 },
+        { id: "Ж-П3", label: "П3", x: 23, y: 50 },
+        { id: "Ж-П4", label: "П4", x: 36, y: 50 },
+        { id: "Ж-П5", label: "П5", x: 26, y: 74 },
+        { id: "Ж-П6", label: "П6", x: 39, y: 74 },
+        { id: "Ж-Л1", label: "Л1", x: 63, y: 28 },
+        { id: "Ж-Л2", label: "Л2", x: 75, y: 28 },
+        { id: "Ж-Л3", label: "Л3", x: 64, y: 50 },
+        { id: "Ж-Л4", label: "Л4", x: 77, y: 50 },
+        { id: "Ж-Л5", label: "Л5", x: 61, y: 74 },
+        { id: "Ж-Л6", label: "Л6", x: 74, y: 74 }
+      ]
+    },
+    arms: {
+      hintKey: "hintArms",
+      svg: `<svg class="body-svg" viewBox="0 0 300 260">
+              <rect x="45" y="30" width="65" height="200" rx="30" stroke="#00f3ff" stroke-width="2" fill="none"/>
+              <rect x="190" y="30" width="65" height="200" rx="30" stroke="#00f3ff" stroke-width="2" fill="none"/>
+            </svg>`,
+      points: [
+        { id: "Р-П1", label: "П1", x: 26, y: 30 },
+        { id: "Р-П2", label: "П2", x: 26, y: 50 },
+        { id: "Р-П3", label: "П3", x: 26, y: 70 },
+        { id: "Р-Л1", label: "Л1", x: 74, y: 30 },
+        { id: "Р-Л2", label: "Л2", x: 74, y: 50 },
+        { id: "Р-Л3", label: "Л3", x: 74, y: 70 }
+      ]
+    },
+    thighs: {
+      hintKey: "hintThighs",
+      svg: `<svg class="body-svg" viewBox="0 0 300 260">
+              <path d="M40,25 L115,25 L105,235 L50,235 Z" stroke="#00f3ff" stroke-width="2" fill="none"/>
+              <path d="M185,25 L260,25 L250,235 L195,235 Z" stroke="#00f3ff" stroke-width="2" fill="none"/>
+            </svg>`,
+      points: [
+        { id: "Б-П1", label: "П1", x: 23, y: 32 },
+        { id: "Б-П2", label: "П2", x: 31, y: 45 },
+        { id: "Б-П3", label: "П3", x: 23, y: 58 },
+        { id: "Б-П4", label: "П4", x: 31, y: 72 },
+        { id: "Б-Л1", label: "Л1", x: 77, y: 32 },
+        { id: "Б-Л2", label: "Л2", x: 69, y: 45 },
+        { id: "Б-Л3", label: "Л3", x: 77, y: 58 },
+        { id: "Б-Л4", label: "Л4", x: 69, y: 72 }
+      ]
+    }
+  };
+
+  let state = JSON.parse(localStorage.getItem("tochka_ukola_v2")) || {
+    lang: "ru",
+    settings: { insulinDays: 7, sensorDays: 14 },
+    history: []
+  };
+
+  let currentZone = "abdomen";
+  let selectedPoint = null;
+  let selectedType = "insulin";
+  let highlightedPointId = null;
+
+  function t() {
+    return I18N[state.lang] || I18N.ru;
+  }
+
+  function saveState() {
+    localStorage.setItem("tochka_ukola_v2", JSON.stringify(state));
+  }
+
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement) ||
+           document.body.classList.contains("pseudo-fullscreen");
+  }
+
+  function updateFullscreenButton() {
+    const btn = document.getElementById("fsBtn");
+    const active = isFullscreenActive();
+    btn.classList.toggle("active", active);
+    btn.textContent = active ? "🗗" : "⛶";
+    btn.title = active ? t().fullscreenExit : t().fullscreenEnter;
+  }
+
+  async function toggleFullscreen() {
+    const fsElem = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsElem) {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      document.body.classList.remove("pseudo-fullscreen");
+      updateFullscreenButton();
+      return;
+    }
+
+    if (document.body.classList.contains("pseudo-fullscreen")) {
+      document.body.classList.remove("pseudo-fullscreen");
+      updateFullscreenButton();
+      return;
+    }
+
+    const root = document.documentElement;
+    try {
+      if (root.requestFullscreen) {
+        await root.requestFullscreen();
+      } else if (root.webkitRequestFullscreen) {
+        root.webkitRequestFullscreen();
+      } else {
+        document.body.classList.add("pseudo-fullscreen");
+      }
+    } catch (e) {
+      document.body.classList.add("pseudo-fullscreen");
+    }
+    updateFullscreenButton();
+  }
+
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+
+  function setLang(lang) {
+    if (!I18N[lang]) return;
+    state.lang = lang;
+    document.documentElement.lang = lang;
+    saveState();
+    applyTranslations();
+    renderMap();
+    renderHistory();
+  }
+
+  function applyTranslations() {
+    const tr = t();
+    document.title = tr.pageTitle;
+    document.getElementById("bannerBadge").textContent = tr.bannerBadge;
+    document.getElementById("bannerText").textContent = tr.bannerText;
+    document.getElementById("appTitle").textContent = tr.appTitle;
+    document.getElementById("appSubtitle").textContent = tr.appSubtitle;
+    document.getElementById("tabAbdomen").textContent = tr.tabAbdomen;
+    document.getElementById("tabArms").textContent = tr.tabArms;
+    document.getElementById("tabThighs").textContent = tr.tabThighs;
+    document.getElementById("legReady").textContent = tr.legReady;
+    document.getElementById("legWarn").textContent = tr.legWarn;
+    document.getElementById("legRest").textContent = tr.legRest;
+    document.getElementById("legSensor").textContent = tr.legSensor;
+    document.getElementById("btnSuggest").textContent = tr.btnSuggest;
+    document.getElementById("btnExport").textContent = tr.btnExport;
+    document.getElementById("historyTitle").textContent = tr.historyTitle;
+    document.getElementById("footerAuthor").textContent = tr.footerAuthor;
+
+    document.getElementById("btnTypeInsulin").textContent = tr.typeInsulin;
+    document.getElementById("btnTypeSensor").textContent = tr.typeSensor;
+    document.getElementById("noteInput").placeholder = tr.notePlaceholder;
+    document.getElementById("btnCancelAction").textContent = tr.btnCancel;
+    document.getElementById("btnSaveAction").textContent = tr.btnSave;
+
+    document.getElementById("settingsTitle").textContent = tr.settingsTitle;
+    document.getElementById("labelInsulinDays").textContent = tr.labelInsulinDays;
+    document.getElementById("labelSensorDays").textContent = tr.labelSensorDays;
+    document.getElementById("btnCloseSettings").textContent = tr.btnClose;
+    document.getElementById("btnSaveSettings").textContent = tr.btnSaveSettings;
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === state.lang);
+    });
+
+    updateFullscreenButton();
+  }
+
+  function getPointStatus(pointId) {
+    const tr = t();
+    const lastEntry = state.history.find(item => item.pointId === pointId);
+    const lastSensor = state.history.find(item => item.type === "sensor");
+
+    if (lastSensor && lastSensor.pointId === pointId) {
+      const daysActive = Math.floor((Date.now() - lastSensor.timestamp) / 86400000);
+      if (daysActive < 15) {
+        return {
+          status: "sensor",
+          daysPassed: daysActive,
+          text: tr.statusSensor(daysActive)
+        };
+      }
+    }
+
+    if (!lastEntry) {
+      return { status: "ready", daysPassed: 999, text: tr.statusNew };
+    }
+
+    const daysPassed = (Date.now() - lastEntry.timestamp) / 86400000;
+    const requiredDays = lastEntry.type === "sensor" ? state.settings.sensorDays : state.settings.insulinDays;
+
+    if (daysPassed >= requiredDays) {
+      return {
+        status: "ready",
+        daysPassed: Math.floor(daysPassed),
+        text: tr.statusReady(Math.floor(daysPassed), requiredDays)
+      };
+    } else if (daysPassed >= requiredDays * 0.5) {
+      return {
+        status: "warn",
+        daysPassed: Math.floor(daysPassed),
+        text: tr.statusWarn(Math.floor(daysPassed), requiredDays)
+      };
+    } else {
+      return {
+        status: "rest",
+        daysPassed: Math.floor(daysPassed),
+        text: tr.statusRest(Math.floor(daysPassed), requiredDays)
+      };
+    }
+  }
+
+  function renderMap() {
+    const tr = t();
+    const zoneData = ZONES[currentZone];
+    document.getElementById("zoneHint").textContent = tr[zoneData.hintKey];
+
+    const canvas = document.getElementById("bodyCanvas");
+    canvas.innerHTML = `
+      <span class="side-label left">${tr.sideRight}</span>
+      <span class="side-label right">${tr.sideLeft}</span>
+      ${zoneData.svg}
+    `;
+
+    zoneData.points.forEach(pt => {
+      const info = getPointStatus(pt.id);
+      const btn = document.createElement("button");
+      btn.className = "point-btn";
+      if (info.status === "warn") btn.classList.add("warn");
+      if (info.status === "rest") btn.classList.add("rest");
+      if (info.status === "sensor") btn.classList.add("sensor");
+      if (highlightedPointId === pt.id) btn.classList.add("recommended");
+
+      btn.style.left = pt.x + "%";
+      btn.style.top = pt.y + "%";
+
+      if (info.status === "sensor") {
+        btn.innerHTML = `<span>CGM</span><span style="font-size:9px">${info.daysPassed}${tr.dayShort}</span>`;
+      } else {
+        btn.textContent = pt.label;
+      }
+
+      btn.onclick = () => openPointModal(pt, info);
+      canvas.appendChild(btn);
+    });
+  }
+
+  function switchZone(zone, btnEl) {
+    currentZone = zone;
+    highlightedPointId = null;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+    renderMap();
+  }
+
+  function suggestTarget() {
+    const points = ZONES[currentZone].points;
+    let bestPoint = null;
+    let maxDays = -1;
+
+    points.forEach(pt => {
+      const st = getPointStatus(pt.id);
+      if (st.status !== "sensor" && st.daysPassed > maxDays) {
+        maxDays = st.daysPassed;
+        bestPoint = pt;
+      }
+    });
+
+    if (bestPoint) {
+      highlightedPointId = bestPoint.id;
+      renderMap();
+    }
+  }
+
+  function openPointModal(pt, info) {
+    selectedPoint = pt;
+    document.getElementById("modalPointTitle").textContent = `${t().pointPrefix}: ${pt.id}`;
+    document.getElementById("modalPointStatus").textContent = info.text;
+    document.getElementById("noteInput").value = "";
+    selectType("insulin");
+    document.getElementById("actionModal").classList.add("open");
+  }
+
+  function selectType(type) {
+    selectedType = type;
+    document.getElementById("btnTypeInsulin").classList.toggle("selected", type === "insulin");
+    document.getElementById("btnTypeSensor").classList.toggle("selected", type === "sensor");
+  }
+
+  function saveEntry() {
+    if (!selectedPoint) return;
+    const note = document.getElementById("noteInput").value.trim();
+
+    state.history.unshift({
+      id: Date.now(),
+      pointId: selectedPoint.id,
+      zone: currentZone,
+      type: selectedType,
+      note: note,
+      timestamp: Date.now()
+    });
+
+    highlightedPointId = null;
+    saveState();
+    closeModal("actionModal");
+    renderMap();
+    renderHistory();
+  }
+
+  function deleteEntry(entryId) {
+    state.history = state.history.filter(item => item.id !== entryId);
+    saveState();
+    renderMap();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const tr = t();
+    const list = document.getElementById("historyList");
+    document.getElementById("totalCount").textContent = `${state.history.length} ${tr.entriesSuffix}`;
+
+    if (state.history.length === 0) {
+      list.innerHTML = `<div style="color:var(--muted); font-size:12px; text-align:center; padding:12px;">${tr.emptyHistory}</div>`;
+      return;
+    }
+
+    list.innerHTML = state.history.slice(0, 30).map(item => {
+      const date = new Date(item.timestamp);
+      const dateStr = date.toLocaleDateString(tr.locale, { day: "2-digit", month: "2-digit" }) + " " +
+                      date.toLocaleTimeString(tr.locale, { hour: "2-digit", minute: "2-digit" });
+      const badgeClass = item.type === "sensor" ? "sensor" : "insulin";
+      const badgeText = item.type === "sensor" ? "CGM" : tr.typeInsulin.replace("💉 ", "");
+
+      return `
+        <div class="history-item">
+          <div>
+            <strong>${item.pointId}</strong> · <span style="color:var(--muted)">${dateStr}</span>
+            ${item.note ? `<div style="color:#a5b4fc; margin-top:2px;">${item.note}</div>` : ""}
+          </div>
+          <div class="history-item-right">
+            <span class="badge ${badgeClass}">${badgeText}</span>
+            <button class="del-btn" type="button" onclick="deleteEntry(${item.id})" title="${tr.deleteEntryTitle}" aria-label="${tr.deleteEntryTitle}">×</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openSettings() {
+    document.getElementById("insulinDaysInput").value = state.settings.insulinDays;
+    document.getElementById("sensorDaysInput").value = state.settings.sensorDays;
+    document.getElementById("settingsModal").classList.add("open");
+  }
+
+  function saveSettings() {
+    state.settings.insulinDays = Math.max(1, parseInt(document.getElementById("insulinDaysInput").value) || 7);
+    state.settings.sensorDays = Math.max(1, parseInt(document.getElementById("sensorDaysInput").value) || 14);
+    saveState();
+    closeModal("settingsModal");
+    renderMap();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  async function exportToDrive() {
+    const tr = t();
+    if (state.history.length === 0) {
+      alert(tr.emptyExportAlert);
+      return;
+    }
+
+    let lines = [
+      tr.reportTitle,
+      `${tr.reportDate}: ${new Date().toLocaleString(tr.locale)}`,
+      tr.reportSettings(state.settings.insulinDays, state.settings.sensorDays),
+      "--------------------------------------------------",
+      tr.reportHeader
+    ];
+
+    state.history.forEach(item => {
+      const dt = new Date(item.timestamp).toLocaleString(tr.locale);
+      const tp = item.type === "sensor" ? tr.reportTypeSensor : tr.reportTypeInsulin;
+      lines.push(`${dt};${item.pointId};${tp};${item.note || "-"}`);
+    });
+
+    const content = "\uFEFF" + lines.join("\n");
+    const fileName = `rotation_report_${new Date().toISOString().slice(0,10)}.csv`;
+    const file = new File([content], fileName, { type: "text/csv;charset=utf-8" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: tr.shareTitle,
+          text: tr.shareText,
+          files: [file]
+        });
+        return;
+      } catch (e) {}
+    }
+
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  applyTranslations();
+  renderMap();
+  renderHistory();
+</script>
+</body>
+</html>
