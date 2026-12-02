@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -208,6 +209,46 @@
     border-color: var(--cyan);
     color: var(--cyan);
     background: rgba(0, 243, 255, 0.1);
+  }
+
+  /* Переключатель страниц (Карта зон / Дыхание 4x4) */
+  .page-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--card);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .page-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .page-btn.active {
+    background: linear-gradient(90deg, rgba(0, 243, 255, 0.16), rgba(255, 0, 127, 0.16));
+    border-color: rgba(0, 243, 255, 0.45);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.12);
+  }
+
+  .page-view {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-view.active {
+    display: flex;
   }
 
   .tabs {
@@ -467,6 +508,201 @@
     color: #fff;
   }
 
+  /* Страница Квадратного дыхания */
+  .breath-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .breath-phase-label {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--cyan);
+    text-align: center;
+    min-height: 24px;
+  }
+
+  .breath-hint {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .breath-stage {
+    position: relative;
+    width: 236px;
+    height: 236px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+  }
+
+  .breath-square {
+    position: absolute;
+    inset: 10px;
+    border-radius: 26px;
+    border: 2px solid var(--border);
+    background: radial-gradient(circle at center, rgba(24, 32, 50, 0.65) 0%, rgba(14, 19, 29, 0.92) 100%);
+    pointer-events: none;
+  }
+
+  .breath-side {
+    position: absolute;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    opacity: 0.25;
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+
+  .breath-side.top {
+    top: 10px;
+    left: 28px;
+    right: 28px;
+    height: 3px;
+    border-radius: 3px;
+  }
+
+  .breath-side.right {
+    top: 28px;
+    right: 10px;
+    bottom: 28px;
+    width: 3px;
+    border-radius: 3px;
+  }
+
+  .breath-side.bottom {
+    bottom: 10px;
+    left: 28px;
+    right: 28px;
+    height: 3px;
+    border-radius: 3px;
+  }
+
+  .breath-side.left {
+    top: 28px;
+    left: 10px;
+    bottom: 28px;
+    width: 3px;
+    border-radius: 3px;
+  }
+
+  .breath-side.active-side {
+    opacity: 1;
+  }
+
+  .breath-pulse-ring {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0, 243, 255, 0.45);
+    background: radial-gradient(circle, rgba(0, 243, 255, 0.16) 0%, rgba(255, 0, 127, 0.06) 70%, transparent 100%);
+    box-shadow: 0 0 24px rgba(0, 243, 255, 0.22), inset 0 0 18px rgba(0, 243, 255, 0.12);
+    transform: scale(0.76);
+    pointer-events: none;
+    will-change: transform, box-shadow, border-color;
+  }
+
+  .breath-circle-core {
+    position: relative;
+    z-index: 2;
+    width: 94px;
+    height: 94px;
+    border-radius: 50%;
+    background: rgba(11, 14, 20, 0.88);
+    border: 2px solid var(--cyan);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.25);
+  }
+
+  .breath-seconds {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+  }
+
+  .breath-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .breath-duration-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .dur-chip {
+    background: #0e131d;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .dur-chip.active {
+    border-color: var(--cyan);
+    background: rgba(0, 243, 255, 0.15);
+    color: var(--cyan);
+  }
+
+  .breath-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: #0e131d;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  .breath-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+  }
+
   footer {
     text-align: center;
     padding: 8px 10px 2px;
@@ -576,9 +812,9 @@
 
 <div class="app-container" id="appRoot">
   <!-- Баннер в шапке -->
-  <a class="top-banner" href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">
+  <a class="top-banner" href="https://box.chebur.shop" target="_blank" rel="noopener noreferrer">
     <span class="banner-badge" id="bannerBadge">Portal</span>
-    <span class="banner-text" id="bannerText">Каталог приложений — tech.chebur.shop</span>
+    <span class="banner-text" id="bannerText">Каталог приложений — box.chebur.shop</span>
     <span class="banner-arrow">→</span>
   </a>
 
@@ -601,36 +837,89 @@
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-zone="abdomen" onclick="switchZone('abdomen', this)" id="tabAbdomen">Живот</button>
-    <button class="tab-btn" data-zone="arms" onclick="switchZone('arms', this)" id="tabArms">Плечи</button>
-    <button class="tab-btn" data-zone="thighs" onclick="switchZone('thighs', this)" id="tabThighs">Бёдра</button>
+  <!-- Переключатель страниц -->
+  <div class="page-switch" role="tablist">
+    <button class="page-btn active" id="navMap" onclick="switchPage('map')">🎯 Карта зон</button>
+    <button class="page-btn" id="navBreath" onclick="switchPage('breath')">🫁 Дыхание 4×4</button>
   </div>
 
-  <div class="map-card">
-    <div class="zone-title" id="zoneHint"></div>
+  <!-- СТРАНИЦА 1: КАРТА ЗОН -->
+  <div class="page-view active" id="pageMap">
+    <div class="tabs">
+      <button class="tab-btn active" data-zone="abdomen" onclick="switchZone('abdomen', this)" id="tabAbdomen">Живот</button>
+      <button class="tab-btn" data-zone="arms" onclick="switchZone('arms', this)" id="tabArms">Плечи</button>
+      <button class="tab-btn" data-zone="thighs" onclick="switchZone('thighs', this)" id="tabThighs">Бёдра</button>
+    </div>
 
-    <div class="body-canvas" id="bodyCanvas"></div>
+    <div class="map-card">
+      <div class="zone-title" id="zoneHint"></div>
 
-    <div class="legend">
-      <div class="legend-item"><span class="dot" style="background:var(--green)"></span><span id="legReady">Готова</span></div>
-      <div class="legend-item"><span class="dot" style="background:var(--yellow)"></span><span id="legWarn">Скоро</span></div>
-      <div class="legend-item"><span class="dot" style="background:var(--red)"></span><span id="legRest">Отдых</span></div>
-      <div class="legend-item"><span class="dot" style="background:var(--magenta)"></span><span id="legSensor">CGM</span></div>
+      <div class="body-canvas" id="bodyCanvas"></div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:var(--green)"></span><span id="legReady">Готова</span></div>
+        <div class="legend-item"><span class="dot" style="background:var(--yellow)"></span><span id="legWarn">Скоро</span></div>
+        <div class="legend-item"><span class="dot" style="background:var(--red)"></span><span id="legRest">Отдых</span></div>
+        <div class="legend-item"><span class="dot" style="background:var(--magenta)"></span><span id="legSensor">CGM</span></div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-primary" onclick="suggestTarget()" id="btnSuggest">🎯 Подсказать цель</button>
+      <button class="btn-secondary" onclick="exportToDrive()" id="btnExport">☁ Отчёт на Диск</button>
+    </div>
+
+    <div class="history-card">
+      <div class="history-header">
+        <span id="historyTitle">Журнал ротации</span>
+        <span style="font-size:11px; color:var(--muted)" id="totalCount">0</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
     </div>
   </div>
 
-  <div class="actions-row">
-    <button class="btn-primary" onclick="suggestTarget()" id="btnSuggest">🎯 Подсказать цель</button>
-    <button class="btn-secondary" onclick="exportToDrive()" id="btnExport">☁ Отчёт на Диск</button>
-  </div>
+  <!-- СТРАНИЦА 2: КВАДРАТНОЕ ДЫХАНИЕ -->
+  <div class="page-view" id="pageBreath">
+    <div class="breath-card">
+      <div class="breath-phase-label" id="breathPhaseTitle">Готов к старту</div>
+      <div class="breath-hint" id="breathPhaseHint">Равномерный ритм по 4 сторонам квадрата для спокойствия и ровного пульса</div>
 
-  <div class="history-card">
-    <div class="history-header">
-      <span id="historyTitle">Журнал ротации</span>
-      <span style="font-size:11px; color:var(--muted)" id="totalCount">0</span>
+      <div class="breath-stage">
+        <div class="breath-square"></div>
+        <div class="breath-side top" id="sideTop"></div>
+        <div class="breath-side right" id="sideRight"></div>
+        <div class="breath-side bottom" id="sideBottom"></div>
+        <div class="breath-side left" id="sideLeft"></div>
+
+        <div class="breath-pulse-ring" id="breathRing"></div>
+        <div class="breath-circle-core">
+          <div class="breath-seconds" id="breathCountdown">4</div>
+          <div class="breath-sub" id="breathSecLabel">сек</div>
+        </div>
+      </div>
+
+      <div class="breath-duration-row" id="breathDurRow">
+        <button class="dur-chip" data-sec="3" onclick="setBreathDuration(3)">3s</button>
+        <button class="dur-chip active" data-sec="4" onclick="setBreathDuration(4)">4s</button>
+        <button class="dur-chip" data-sec="5" onclick="setBreathDuration(5)">5s</button>
+      </div>
+
+      <div class="breath-stats">
+        <div class="stat-box">
+          <div class="stat-label" id="statCyclesLabel">Циклов завершено</div>
+          <div class="stat-value" id="statCyclesValue">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="statTimeLabel">Время практики</div>
+          <div class="stat-value" id="statTimeValue">00:00</div>
+        </div>
+      </div>
+
+      <div class="breath-controls">
+        <button class="btn-primary" onclick="toggleBreath()" id="btnBreathStart">▶ Старт</button>
+        <button class="btn-secondary" onclick="resetBreath()" id="btnBreathReset">↺ Сброс</button>
+      </div>
     </div>
-    <div class="history-list" id="historyList"></div>
   </div>
 
   <footer>
@@ -680,9 +969,11 @@
     ru: {
       pageTitle: "Точка укола — Ротация зон",
       bannerBadge: "Портал",
-      bannerText: "Каталог приложений — tech.chebur.shop",
+      bannerText: "Каталог приложений — box.chebur.shop",
       appTitle: "Точка укола",
       appSubtitle: "Ротация зон для уколов и сенсоров",
+      navMap: "🎯 Карта зон",
+      navBreath: "🫁 Дыхание 4×4",
       sideRight: "Правая",
       sideLeft: "Левая",
       tabAbdomen: "Живот",
@@ -730,14 +1021,30 @@
       reportTypeInsulin: "Укол инсулина",
       shareTitle: "Отчёт ротации зон",
       shareText: "Журнал уколов и установки датчиков CGM",
+      breathReadyTitle: "Квадратное дыхание",
+      breathReadyHint: "Равномерный ритм по 4 сторонам квадрата для спокойствия и ровного пульса",
+      breathPhases: [
+        { name: "Вдох", hint: "Плавно вдыхайте через нос по верхней стороне квадрата" },
+        { name: "Задержка", hint: "Мягко удерживайте дыхание вдоль правой стороны" },
+        { name: "Выдох", hint: "Спокойно выдыхайте по нижней стороне квадрата" },
+        { name: "Задержка", hint: "Расслабленная пауза вдоль левой стороны" }
+      ],
+      breathSecLabel: "сек",
+      statCyclesLabel: "Циклов завершено",
+      statTimeLabel: "Время практики",
+      btnBreathStart: "▶ Старт",
+      btnBreathPause: "❚❚ Пауза",
+      btnBreathReset: "↺ Сброс",
       locale: "ru-RU"
     },
     de: {
       pageTitle: "Injektionspunkt — Zonenrotation",
       bannerBadge: "Portal",
-      bannerText: "App-Katalog — tech.chebur.shop",
+      bannerText: "App-Katalog — box.chebur.shop",
       appTitle: "Injektionspunkt",
       appSubtitle: "Zonenrotation für Injektionen & Sensoren",
+      navMap: "🎯 Zonenplan",
+      navBreath: "🫁 Box-Atmung 4×4",
       sideRight: "Rechts",
       sideLeft: "Links",
       tabAbdomen: "Bauch",
@@ -785,14 +1092,30 @@
       reportTypeInsulin: "Injektion",
       shareTitle: "Zonenrotationsbericht",
       shareText: "Protokoll für Injektionen und CGM-Sensoren",
+      breathReadyTitle: "Box-Atmung 4×4",
+      breathReadyHint: "Gleichmäßiger Rhythmus entlang der vier Seiten für Ruhe und Entspannung",
+      breathPhases: [
+        { name: "Einatmen", hint: "Ruhig durch die Nase entlang der oberen Seite einatmen" },
+        { name: "Halten", hint: "Atem sanft an der rechten Seite halten" },
+        { name: "Ausatmen", hint: "Entspannt entlang der unteren Seite ausatmen" },
+        { name: "Halten", hint: "Ruhige Pause entlang der linken Seite" }
+      ],
+      breathSecLabel: "sek",
+      statCyclesLabel: "Zyklen fertig",
+      statTimeLabel: "Übungszeit",
+      btnBreathStart: "▶ Start",
+      btnBreathPause: "❚❚ Pause",
+      btnBreathReset: "↺ Reset",
       locale: "de-DE"
     },
     en: {
       pageTitle: "Injection Spot — Site Rotation",
       bannerBadge: "Portal",
-      bannerText: "App Catalog — tech.chebur.shop",
+      bannerText: "App Catalog — box.chebur.shop",
       appTitle: "Injection Spot",
       appSubtitle: "Site rotation for injections & sensors",
+      navMap: "🎯 Site Map",
+      navBreath: "🫁 Box Breath 4×4",
       sideRight: "Right",
       sideLeft: "Left",
       tabAbdomen: "Abdomen",
@@ -840,6 +1163,20 @@
       reportTypeInsulin: "Injection",
       shareTitle: "Site Rotation Report",
       shareText: "Injection and CGM sensor log",
+      breathReadyTitle: "Box Breathing 4×4",
+      breathReadyHint: "Steady rhythm around all four sides for calm focus and relaxation",
+      breathPhases: [
+        { name: "Inhale", hint: "Breathe in smoothly along the top side of the square" },
+        { name: "Hold", hint: "Hold gently along the right side" },
+        { name: "Exhale", hint: "Breathe out slowly along the bottom side" },
+        { name: "Hold", hint: "Rest softly along the left side" }
+      ],
+      breathSecLabel: "sec",
+      statCyclesLabel: "Cycles done",
+      statTimeLabel: "Session time",
+      btnBreathStart: "▶ Start",
+      btnBreathPause: "❚❚ Pause",
+      btnBreathReset: "↺ Reset",
       locale: "en-US"
     }
   };
@@ -907,10 +1244,22 @@
     history: []
   };
 
+  let currentPage = "map";
   let currentZone = "abdomen";
   let selectedPoint = null;
   let selectedType = "insulin";
   let highlightedPointId = null;
+
+  // Состояние квадратного дыхания
+  let breathDuration = 4;
+  let breathRunning = false;
+  let breathPhaseIndex = 0; // 0: вдох, 1: задержка, 2: выдох, 3: задержка
+  let breathPhaseElapsedMs = 0;
+  let breathCycles = 0;
+  let breathTotalSeconds = 0;
+  let breathRafId = null;
+  let breathLastTick = null;
+  let breathSecAccumMs = 0;
 
   function t() {
     return I18N[state.lang] || I18N.ru;
@@ -918,6 +1267,17 @@
 
   function saveState() {
     localStorage.setItem("tochka_ukola_v2", JSON.stringify(state));
+  }
+
+  function switchPage(page) {
+    currentPage = page;
+    document.getElementById("navMap").classList.toggle("active", page === "map");
+    document.getElementById("navBreath").classList.toggle("active", page === "breath");
+    document.getElementById("pageMap").classList.toggle("active", page === "map");
+    document.getElementById("pageBreath").classList.toggle("active", page === "breath");
+    if (page !== "breath" && breathRunning) {
+      pauseBreath();
+    }
   }
 
   function isFullscreenActive() {
@@ -978,6 +1338,7 @@
     applyTranslations();
     renderMap();
     renderHistory();
+    renderBreathTexts();
   }
 
   function applyTranslations() {
@@ -987,6 +1348,8 @@
     document.getElementById("bannerText").textContent = tr.bannerText;
     document.getElementById("appTitle").textContent = tr.appTitle;
     document.getElementById("appSubtitle").textContent = tr.appSubtitle;
+    document.getElementById("navMap").textContent = tr.navMap;
+    document.getElementById("navBreath").textContent = tr.navBreath;
     document.getElementById("tabAbdomen").textContent = tr.tabAbdomen;
     document.getElementById("tabArms").textContent = tr.tabArms;
     document.getElementById("tabThighs").textContent = tr.tabThighs;
@@ -1010,6 +1373,12 @@
     document.getElementById("labelSensorDays").textContent = tr.labelSensorDays;
     document.getElementById("btnCloseSettings").textContent = tr.btnClose;
     document.getElementById("btnSaveSettings").textContent = tr.btnSaveSettings;
+
+    document.getElementById("breathSecLabel").textContent = tr.breathSecLabel;
+    document.getElementById("statCyclesLabel").textContent = tr.statCyclesLabel;
+    document.getElementById("statTimeLabel").textContent = tr.statTimeLabel;
+    document.getElementById("btnBreathReset").textContent = tr.btnBreathReset;
+    document.getElementById("btnBreathStart").textContent = breathRunning ? tr.btnBreathPause : tr.btnBreathStart;
 
     document.querySelectorAll(".lang-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.lang === state.lang);
@@ -1260,9 +1629,175 @@
     URL.revokeObjectURL(url);
   }
 
+  /* Логика квадратного дыхания с пульсирующим кругом */
+  function formatTimeMMSS(totalSec) {
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function setBreathDuration(sec) {
+    breathDuration = sec;
+    document.querySelectorAll(".dur-chip").forEach(btn => {
+      btn.classList.toggle("active", parseInt(btn.dataset.sec, 10) === sec);
+    });
+    if (!breathRunning) {
+      breathPhaseElapsedMs = 0;
+      updateBreathVisuals(0);
+    }
+  }
+
+  function triggerPhasePulseHaptic() {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(25); } catch (e) {}
+    }
+  }
+
+  function renderBreathTexts() {
+    const tr = t();
+    document.getElementById("statCyclesValue").textContent = String(breathCycles);
+    document.getElementById("statTimeValue").textContent = formatTimeMMSS(breathTotalSeconds);
+    document.getElementById("btnBreathStart").textContent = breathRunning ? tr.btnBreathPause : tr.btnBreathStart;
+
+    if (!breathRunning && breathPhaseElapsedMs === 0 && breathCycles === 0 && breathTotalSeconds === 0) {
+      document.getElementById("breathPhaseTitle").textContent = tr.breathReadyTitle;
+      document.getElementById("breathPhaseHint").textContent = tr.breathReadyHint;
+      document.getElementById("breathCountdown").textContent = String(breathDuration);
+    } else {
+      const phaseObj = tr.breathPhases[breathPhaseIndex] || tr.breathPhases[0];
+      document.getElementById("breathPhaseTitle").textContent = phaseObj.name;
+      document.getElementById("breathPhaseHint").textContent = phaseObj.hint;
+    }
+  }
+
+  function updateBreathVisuals(nowMs) {
+    const tr = t();
+    const phaseMs = breathDuration * 1000;
+    const progress = Math.min(1, Math.max(0, breathPhaseElapsedMs / phaseMs));
+    const remainingSec = Math.max(1, Math.ceil((phaseMs - breathPhaseElapsedMs) / 1000));
+
+    const phaseObj = tr.breathPhases[breathPhaseIndex];
+    document.getElementById("breathPhaseTitle").textContent = phaseObj.name;
+    document.getElementById("breathPhaseHint").textContent = phaseObj.hint;
+    document.getElementById("breathCountdown").textContent = String(remainingSec);
+
+    // Подсветка активной стороны квадрата: 0-верх, 1-право, 2-низ, 3-лево
+    const sideIds = ["sideTop", "sideRight", "sideBottom", "sideLeft"];
+    sideIds.forEach((id, idx) => {
+      document.getElementById(id).classList.toggle("active-side", breathRunning && idx === breathPhaseIndex);
+    });
+
+    // Пульсация круга по фазам
+    const ring = document.getElementById("breathRing");
+    const core = document.querySelector(".breath-circle-core");
+    let scale = 0.85;
+    let glow = 0.25;
+    let color = "var(--cyan)";
+
+    if (breathPhaseIndex === 0) {
+      // Вдох: плавно расширяется от 0.72 до 1.24
+      scale = 0.72 + progress * 0.52;
+      glow = 0.22 + progress * 0.45;
+      color = "var(--cyan)";
+    } else if (breathPhaseIndex === 1) {
+      // Задержка после вдоха: пульсирует на максимуме
+      const wave = Math.sin((nowMs || 0) / 240) * 0.05;
+      scale = 1.22 + wave;
+      glow = 0.52 + wave * 2;
+      color = "#7c4dff";
+    } else if (breathPhaseIndex === 2) {
+      // Выдох: плавно сжимается от 1.24 до 0.72
+      scale = 1.24 - progress * 0.52;
+      glow = 0.65 - progress * 0.42;
+      color = "var(--magenta)";
+    } else {
+      // Задержка после выдоха: спокойный пульс в центре
+      const wave = Math.sin((nowMs || 0) / 300) * 0.04;
+      scale = 0.74 + wave;
+      glow = 0.24 + wave * 2;
+      color = "var(--green)";
+    }
+
+    ring.style.transform = `scale(${scale.toFixed(3)})`;
+    ring.style.borderColor = color;
+    ring.style.boxShadow = `0 0 ${Math.round(20 + glow * 26)}px rgba(0, 243, 255, ${Math.min(0.75, glow).toFixed(2)})`;
+    core.style.borderColor = color;
+  }
+
+  function breathLoop(now) {
+    if (!breathRunning) return;
+    if (breathLastTick === null) breathLastTick = now;
+    const dt = now - breathLastTick;
+    breathLastTick = now;
+
+    breathPhaseElapsedMs += dt;
+    breathSecAccumMs += dt;
+
+    if (breathSecAccumMs >= 1000) {
+      const wholeSec = Math.floor(breathSecAccumMs / 1000);
+      breathTotalSeconds += wholeSec;
+      breathSecAccumMs -= wholeSec * 1000;
+      document.getElementById("statTimeValue").textContent = formatTimeMMSS(breathTotalSeconds);
+    }
+
+    const phaseMs = breathDuration * 1000;
+    while (breathPhaseElapsedMs >= phaseMs) {
+      breathPhaseElapsedMs -= phaseMs;
+      breathPhaseIndex = (breathPhaseIndex + 1) % 4;
+      if (breathPhaseIndex === 0) {
+        breathCycles += 1;
+        document.getElementById("statCyclesValue").textContent = String(breathCycles);
+      }
+      triggerPhasePulseHaptic();
+    }
+
+    updateBreathVisuals(now);
+    breathRafId = requestAnimationFrame(breathLoop);
+  }
+
+  function startBreath() {
+    if (breathRunning) return;
+    breathRunning = true;
+    breathLastTick = performance.now();
+    document.getElementById("btnBreathStart").textContent = t().btnBreathPause;
+    triggerPhasePulseHaptic();
+    breathRafId = requestAnimationFrame(breathLoop);
+  }
+
+  function pauseBreath() {
+    breathRunning = false;
+    if (breathRafId) cancelAnimationFrame(breathRafId);
+    breathRafId = null;
+    breathLastTick = null;
+    document.getElementById("btnBreathStart").textContent = t().btnBreathStart;
+    document.querySelectorAll(".breath-side").forEach(el => el.classList.remove("active-side"));
+  }
+
+  function toggleBreath() {
+    if (breathRunning) {
+      pauseBreath();
+    } else {
+      startBreath();
+    }
+  }
+
+  function resetBreath() {
+    pauseBreath();
+    breathPhaseIndex = 0;
+    breathPhaseElapsedMs = 0;
+    breathSecAccumMs = 0;
+    breathCycles = 0;
+    breathTotalSeconds = 0;
+    document.getElementById("statCyclesValue").textContent = "0";
+    document.getElementById("statTimeValue").textContent = "00:00";
+    document.getElementById("breathRing").style.transform = "scale(0.76)";
+    renderBreathTexts();
+  }
+
   applyTranslations();
   renderMap();
   renderHistory();
+  renderBreathTexts();
 </script>
 </body>
 </html>
