@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -336,21 +335,29 @@
   .point-btn {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     border: 2px solid var(--green);
     background: rgba(0, 230, 118, 0.16);
     color: #fff;
     font-size: 11px;
     font-weight: 700;
+    line-height: 1.1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1px;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
     box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+  }
+
+  .point-rem {
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0.92;
   }
 
   .point-btn:active {
@@ -373,8 +380,8 @@
     border-color: var(--magenta);
     background: rgba(255, 0, 127, 0.28);
     box-shadow: 0 0 14px var(--magenta);
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
   }
 
   .point-btn.recommended {
@@ -761,6 +768,7 @@
     background: #0e131d;
     padding: 8px 10px;
     border-radius: 8px;
+    line-height: 1.45;
   }
 
   .type-selector {
@@ -1013,10 +1021,11 @@
       statusSensor: (d) => `Активный датчик CGM (стоит ${d} дн.)`,
       statusNew: "Свежая цель (ещё не использовалась)",
       statusReady: (p, r) => `Готова (прошло ${p} дн. из ${r})`,
-      statusWarn: (p, r) => `Восстанавливается (${p} из ${r} дн.)`,
-      statusRest: (p, r) => `Зона отдыхает (прошло ${p} из ${r} дн.)`,
+      statusWarn: (p, r, remStr) => `Восстанавливается (${p} из ${r} дн.) · до зелёной: ${remStr}`,
+      statusRest: (p, r, remWarnStr, remReadyStr) => `Отдых (${p} из ${r} дн.) · до «Скоро»: ${remWarnStr}, до «Готова»: ${remReadyStr}`,
       pointPrefix: "Зона",
       dayShort: "д",
+      hourShort: "ч",
       emptyExportAlert: "Журнал пока пуст — сделайте хотя бы одну отметку.",
       reportTitle: "ОТЧЁТ РОТАЦИИ ЗОН (Приложение «Точка укола»)",
       reportDate: "Дата выгрузки",
@@ -1084,10 +1093,11 @@
       statusSensor: (d) => `Aktiver CGM-Sensor (${d} T. aktiv)`,
       statusNew: "Frisches Ziel (noch nicht genutzt)",
       statusReady: (p, r) => `Bereit (${p} von ${r} Tagen vergangen)`,
-      statusWarn: (p, r) => `Erholt sich (${p} von ${r} Tagen)`,
-      statusRest: (p, r) => `In Pause (${p} von ${r} Tagen)`,
+      statusWarn: (p, r, remStr) => `Erholt sich (${p} von ${r} Tagen) · bis Bereit: ${remStr}`,
+      statusRest: (p, r, remWarnStr, remReadyStr) => `Pause (${p} von ${r} Tagen) · bis Bald: ${remWarnStr}, bis Bereit: ${remReadyStr}`,
       pointPrefix: "Zone",
       dayShort: "T",
+      hourShort: "h",
       emptyExportAlert: "Das Protokoll ist leer — bitte zuerst einen Eintrag erfassen.",
       reportTitle: "ZONENROTATIONSBERICHT (App «Injektionspunkt»)",
       reportDate: "Exportdatum",
@@ -1155,10 +1165,11 @@
       statusSensor: (d) => `Active CGM sensor (${d} d worn)`,
       statusNew: "Fresh target (unused)",
       statusReady: (p, r) => `Ready (${p} of ${r} days passed)`,
-      statusWarn: (p, r) => `Recovering (${p} of ${r} days)`,
-      statusRest: (p, r) => `Resting (${p} of ${r} days)`,
+      statusWarn: (p, r, remStr) => `Recovering (${p} of ${r} days) · ready in: ${remStr}`,
+      statusRest: (p, r, remWarnStr, remReadyStr) => `Resting (${p} of ${r} days) · soon in: ${remWarnStr}, ready in: ${remReadyStr}`,
       pointPrefix: "Spot",
       dayShort: "d",
+      hourShort: "h",
       emptyExportAlert: "The log is empty — add at least one entry first.",
       reportTitle: "SITE ROTATION REPORT («Injection Spot» App)",
       reportDate: "Export date",
@@ -1272,6 +1283,28 @@
 
   function saveState() {
     localStorage.setItem("tochka_ukola_v2", JSON.stringify(state));
+  }
+
+  function formatRemainingCompact(ms) {
+    const tr = t();
+    if (ms <= 0) return `0${tr.hourShort}`;
+    const totalHours = Math.ceil(ms / 3600000);
+    if (totalHours < 24) {
+      return `${totalHours}${tr.hourShort}`;
+    }
+    const days = Math.round(ms / 86400000);
+    return `~${Math.max(1, days)}${tr.dayShort}`;
+  }
+
+  function formatRemainingDetailed(ms) {
+    const tr = t();
+    if (ms <= 0) return `0${tr.hourShort}`;
+    const totalHours = Math.ceil(ms / 3600000);
+    const days = Math.floor(totalHours / 24);
+    const remHours = totalHours % 24;
+    if (days === 0) return `${totalHours} ${tr.hourShort}`;
+    if (remHours === 0) return `${days} ${tr.dayShort}`;
+    return `${days} ${tr.dayShort} ${remHours} ${tr.hourShort}`;
   }
 
   function switchPage(page) {
@@ -1394,44 +1427,68 @@
 
   function getPointStatus(pointId) {
     const tr = t();
+    const now = Date.now();
     const lastEntry = state.history.find(item => item.pointId === pointId);
     const lastSensor = state.history.find(item => item.type === "sensor");
 
     if (lastSensor && lastSensor.pointId === pointId) {
-      const daysActive = Math.floor((Date.now() - lastSensor.timestamp) / 86400000);
-      if (daysActive < 15) {
+      const elapsedMs = now - lastSensor.timestamp;
+      const daysActive = Math.floor(elapsedMs / 86400000);
+      const maxSensorDays = Math.max(1, state.settings.sensorDays || 14);
+      if (daysActive < maxSensorDays) {
         return {
           status: "sensor",
           daysPassed: daysActive,
+          badgeText: `${daysActive}${tr.dayShort}`,
           text: tr.statusSensor(daysActive)
         };
       }
     }
 
     if (!lastEntry) {
-      return { status: "ready", daysPassed: 999, text: tr.statusNew };
-    }
-
-    const daysPassed = (Date.now() - lastEntry.timestamp) / 86400000;
-    const requiredDays = lastEntry.type === "sensor" ? state.settings.sensorDays : state.settings.insulinDays;
-
-    if (daysPassed >= requiredDays) {
       return {
         status: "ready",
-        daysPassed: Math.floor(daysPassed),
-        text: tr.statusReady(Math.floor(daysPassed), requiredDays)
+        daysPassed: 999,
+        badgeText: "",
+        text: tr.statusNew
       };
-    } else if (daysPassed >= requiredDays * 0.5) {
+    }
+
+    const elapsedMs = now - lastEntry.timestamp;
+    const daysPassed = elapsedMs / 86400000;
+    const requiredDays = lastEntry.type === "sensor" ? state.settings.sensorDays : state.settings.insulinDays;
+    const requiredMs = requiredDays * 86400000;
+    const warnMs = requiredMs * 0.5;
+    const wholeDaysPassed = Math.floor(daysPassed);
+
+    if (elapsedMs >= requiredMs) {
+      return {
+        status: "ready",
+        daysPassed: wholeDaysPassed,
+        badgeText: "",
+        text: tr.statusReady(wholeDaysPassed, requiredDays)
+      };
+    } else if (elapsedMs >= warnMs) {
+      const remReadyMs = requiredMs - elapsedMs;
       return {
         status: "warn",
-        daysPassed: Math.floor(daysPassed),
-        text: tr.statusWarn(Math.floor(daysPassed), requiredDays)
+        daysPassed: wholeDaysPassed,
+        badgeText: formatRemainingCompact(remReadyMs),
+        text: tr.statusWarn(wholeDaysPassed, requiredDays, formatRemainingDetailed(remReadyMs))
       };
     } else {
+      const remWarnMs = warnMs - elapsedMs;
+      const remReadyMs = requiredMs - elapsedMs;
       return {
         status: "rest",
-        daysPassed: Math.floor(daysPassed),
-        text: tr.statusRest(Math.floor(daysPassed), requiredDays)
+        daysPassed: wholeDaysPassed,
+        badgeText: formatRemainingCompact(remWarnMs),
+        text: tr.statusRest(
+          wholeDaysPassed,
+          requiredDays,
+          formatRemainingDetailed(remWarnMs),
+          formatRemainingDetailed(remReadyMs)
+        )
       };
     }
   }
@@ -1461,7 +1518,9 @@
       btn.style.top = pt.y + "%";
 
       if (info.status === "sensor") {
-        btn.innerHTML = `<span>CGM</span><span style="font-size:9px">${info.daysPassed}${tr.dayShort}</span>`;
+        btn.innerHTML = `<span>CGM</span><span class="point-rem">${info.badgeText}</span>`;
+      } else if (info.badgeText) {
+        btn.innerHTML = `<span>${pt.label}</span><span class="point-rem">${info.badgeText}</span>`;
       } else {
         btn.textContent = pt.label;
       }
